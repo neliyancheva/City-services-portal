@@ -1,10 +1,14 @@
 package tests;
 
 import base.BaseTest;
+import components.Header;
+import models.LoginForm;
+import models.NewRequestForm;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import pages.CitizenRequestsPage;
 import pages.LoginPage;
+import pages.NewRequestPage;
 
 public class NewRequestTest extends BaseTest {
 
@@ -50,6 +54,31 @@ public class NewRequestTest extends BaseTest {
                 () -> Assertions.assertEquals(title, actualTitle, ERROR_MESSAGE_TITLE),
                 () -> Assertions.assertEquals(EXPECTED_PRIORITY, actualPriority, ERROR_MESSAGE_PRIORITY),
                 () -> Assertions.assertEquals(EXPECTED_STATUS, actualStatus, ERROR_MESSAGE_STATUS)
+        );
+    }
+
+    @Test
+    public void loginAndSubmitRequestWithFormObjects() {
+        String title = "The traffic light on Slivnitsa boulevard is not working" + System.currentTimeMillis();
+
+        LoginForm loginForm = new LoginForm("john@example.com", "password123");
+        NewRequestForm requestForm = new NewRequestForm(title, "roads-and-infrastructure", "High");
+
+        LoginPage loginPage = new LoginPage(driver, wait);
+        loginPage.fillForm(loginForm);
+        loginPage.submitForm();
+
+        Header header = new Header(driver, wait);
+        NewRequestPage newRequestPage = header.clickOnNewRequestButton();
+        newRequestPage.fillForm(requestForm);
+        newRequestPage.submitForm();
+
+        CitizenRequestsPage citizenRequestsPage = header.clickOnMyRequestsButton();
+
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(title, citizenRequestsPage.getTitle(), ERROR_MESSAGE_TITLE),
+                () -> Assertions.assertEquals(EXPECTED_PRIORITY, citizenRequestsPage.getPriority(), ERROR_MESSAGE_PRIORITY),
+                () -> Assertions.assertEquals(EXPECTED_STATUS, citizenRequestsPage.getStatus(), ERROR_MESSAGE_STATUS)
         );
     }
 }

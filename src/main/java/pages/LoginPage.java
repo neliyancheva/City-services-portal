@@ -1,13 +1,13 @@
 package pages;
 
 import components.Header;
-import models.LoginFormData;
+import models.LoginForm;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-public class LoginPage extends FormPage<LoginFormData>{
+public class LoginPage extends FormPage<LoginForm>{
 
     private static final By CITIZEN_BUTTON = By.xpath("//button[@data-testid=\"cs-prefill-citizen\"]");
     private static final By CLERK_BUTTON = By.xpath("//*[@data-testid='cs-prefill-clerk']");
@@ -20,13 +20,8 @@ public class LoginPage extends FormPage<LoginFormData>{
     private static final By ERROR_MESSAGE_LOGIN = By.xpath("//*[@data-testid='cs-login-error']");
 
 
-    private final WebDriver driver;
-    private final WebDriverWait wait;
-
     public LoginPage(WebDriver driver, WebDriverWait wait) {
         super(driver, wait);
-        this.driver = driver;
-        this.wait = wait;
         driver.get("http://localhost:5173/login");
     }
 
@@ -76,17 +71,17 @@ public class LoginPage extends FormPage<LoginFormData>{
         return new Header(driver, wait);
     }
 
-    public Header loginWithEmailAndPassword(String email, String password) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_FIELD)).sendKeys(email);
-        wait.until(ExpectedConditions.visibilityOfElementLocated(PASSWORD_FIELD)).sendKeys(password);
-        driver.findElement(LOGIN_BUTTON).click();
+    public Header login(LoginForm data) {
+        fillAndSubmit(data);
         return new Header(driver, wait);
     }
 
+    public Header loginWithEmailAndPassword(String email, String password) {
+        return login(new LoginForm(email, password));
+    }
+
     public LoginPage loginWithIncorrectEmailAndPassword(String email, String password) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_FIELD)).sendKeys(email);
-        wait.until(ExpectedConditions.visibilityOfElementLocated(PASSWORD_FIELD)).sendKeys(password);
-        driver.findElement(LOGIN_BUTTON).click();
+        fillAndSubmit(new LoginForm(email, password));
         return this;
     }
 
@@ -103,14 +98,14 @@ public class LoginPage extends FormPage<LoginFormData>{
    }
 
     @Override
-    public void fillForm(LoginFormData formData) {
-        driver.findElement(EMAIL_FIELD).sendKeys(formData.email());
-        driver.findElement(PASSWORD_FIELD).sendKeys(formData.password());
+    public void fillForm(LoginForm data) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_FIELD)).sendKeys(data.email());
+        wait.until(ExpectedConditions.visibilityOfElementLocated(PASSWORD_FIELD)).sendKeys(data.password());
     }
 
     @Override
     public void submitForm() {
-        driver.findElement(LOGIN_BUTTON).click();
+        wait.until(ExpectedConditions.elementToBeClickable(LOGIN_BUTTON)).click();
     }
 
 }

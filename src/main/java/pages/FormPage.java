@@ -15,4 +15,9 @@ public abstract class FormPage<TForm> {
     public abstract void fillForm(TForm data);
 
     public abstract void submitForm();
+
+    public void fillAndSubmit(TForm data) {
+        fillForm(data);
+        submitForm();
+    }
 }
