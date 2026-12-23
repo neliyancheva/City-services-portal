@@ -3,8 +3,11 @@ package pages;
 import models.NewRequestForm;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.nio.file.Path;
 
 public class NewRequestPage extends FormPage<NewRequestForm> {
 
@@ -20,6 +23,8 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
     private static final By PHONE_FIELD = By.xpath("//input[@name='phone']");
     private static final By CHECKBOX_FIELD = By.xpath("//*[text()='I agree to the terms and conditions']");
     private static final By SUBMIT_REQUEST_BUTTON = By.xpath("//button[@data-testid='cs-new-request-wizard-submit']");
+    private static final By ATTACHMENT_INPUT = By.xpath("//input[@type='file']");
+    private static final By FORM_ERROR = By.xpath("//*[@role='alert']");
 
     private static final String DEFAULT_DESCRIPTION = "Automated test request submitted through the city services portal for road maintenance";
     private static final String DEFAULT_STREET_ADDRESS = "Slivnitsa 13";
@@ -71,9 +76,27 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
         return this;
     }
 
+    public NewRequestPage uploadAttachment(String filePath) {
+        WebElement fileInput = wait.until(ExpectedConditions.presenceOfElementLocated(ATTACHMENT_INPUT));
+        fileInput.sendKeys(filePath);
+
+        String fileName = Path.of(filePath).getFileName().toString();
+        By uploadedFile = By.xpath("//*[text()='" + fileName + "']");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(uploadedFile));
+        return this;
+    }
+
     public NewRequestPage reviewAndSubmit() {
         click(SUBMIT_REQUEST_BUTTON);
         return this;
+    }
+
+    public boolean isErrorDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(FORM_ERROR)).isDisplayed();
+    }
+
+    public boolean isSubmitButtonDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(SUBMIT_REQUEST_BUTTON)).isDisplayed();
     }
 
     @Override
