@@ -2,9 +2,13 @@ package pages;
 
 import models.NewRequestForm;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.nio.file.Path;
 
 public class NewRequestPage extends FormPage<NewRequestForm> {
 
@@ -20,6 +24,8 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
     private static final By PHONE_FIELD = By.xpath("//input[@name='phone']");
     private static final By CHECKBOX_FIELD = By.xpath("//*[text()='I agree to the terms and conditions']");
     private static final By SUBMIT_REQUEST_BUTTON = By.xpath("//button[@data-testid='cs-new-request-wizard-submit']");
+    private static final By ATTACHMENT_INPUT = By.xpath("//input[@type='file']");
+    private static final By FORM_ERROR = By.xpath("//*[@role='alert']");
 
     private static final String DEFAULT_DESCRIPTION = "Automated test request submitted through the city services portal for road maintenance";
     private static final String DEFAULT_STREET_ADDRESS = "Slivnitsa 13";
@@ -44,8 +50,10 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
         input(DESCRIPTION_FIELD, description);
         click(CATEGORY_BUTTON);
         click(categoryOption(category));
+        wait.until(ExpectedConditions.numberOfElementsToBe(By.xpath("//*[@id='menu-category']"), 0));
         click(priorityOption(priority));
         click(NEXT_BUTTON);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(STREET_ADDRESS_FIELD));
         return this;
     }
 
@@ -55,6 +63,7 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
         input(POSTAL_CODE_FIELD, postalCode);
         input(LOCATION_DESCRIPTION_FIELD, locationDescription);
         click(NEXT_BUTTON);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_FIELD));
         return this;
     }
 
@@ -62,18 +71,42 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
         input(EMAIL_FIELD, email);
         input(PHONE_FIELD, phone);
         click(NEXT_BUTTON);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(CHECKBOX_FIELD));
         return this;
     }
 
     public NewRequestPage fillInAdditionalDetails() {
-        click(CHECKBOX_FIELD);
+        WebElement checkbox = wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//input[@type='checkbox']")));
+        if (!checkbox.isSelected()) {
+            click(CHECKBOX_FIELD);
+        }
         click(NEXT_BUTTON);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(SUBMIT_REQUEST_BUTTON));
+        return this;
+    }
+
+    public NewRequestPage uploadAttachment(String filePath) {
+        WebElement fileInput = wait.until(ExpectedConditions.presenceOfElementLocated(ATTACHMENT_INPUT));
+        fileInput.sendKeys(filePath);
+
+        String fileName = Path.of(filePath).getFileName().toString();
+        By uploadedFile = By.xpath("//*[text()='" + fileName + "']");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(uploadedFile));
         return this;
     }
 
     public NewRequestPage reviewAndSubmit() {
         click(SUBMIT_REQUEST_BUTTON);
         return this;
+    }
+
+    public boolean isErrorDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(FORM_ERROR)).isDisplayed();
+    }
+
+    public boolean isSubmitButtonDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(SUBMIT_REQUEST_BUTTON)).isDisplayed();
     }
 
     @Override
@@ -98,7 +131,9 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
     }
 
     private void input(By locator, String text) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(locator)).sendKeys(text);
+        WebElement field = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        field.sendKeys(Keys.CONTROL, "a", Keys.BACK_SPACE);
+        field.sendKeys(text);
     }
 
     private void click(By locator) {
