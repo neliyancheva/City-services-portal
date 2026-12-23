@@ -2,6 +2,7 @@ package pages;
 
 import models.NewRequestForm;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -49,8 +50,10 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
         input(DESCRIPTION_FIELD, description);
         click(CATEGORY_BUTTON);
         click(categoryOption(category));
+        wait.until(ExpectedConditions.numberOfElementsToBe(By.xpath("//*[@id='menu-category']"), 0));
         click(priorityOption(priority));
         click(NEXT_BUTTON);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(STREET_ADDRESS_FIELD));
         return this;
     }
 
@@ -60,6 +63,7 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
         input(POSTAL_CODE_FIELD, postalCode);
         input(LOCATION_DESCRIPTION_FIELD, locationDescription);
         click(NEXT_BUTTON);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_FIELD));
         return this;
     }
 
@@ -67,12 +71,18 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
         input(EMAIL_FIELD, email);
         input(PHONE_FIELD, phone);
         click(NEXT_BUTTON);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(CHECKBOX_FIELD));
         return this;
     }
 
     public NewRequestPage fillInAdditionalDetails() {
-        click(CHECKBOX_FIELD);
+        WebElement checkbox = wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//input[@type='checkbox']")));
+        if (!checkbox.isSelected()) {
+            click(CHECKBOX_FIELD);
+        }
         click(NEXT_BUTTON);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(SUBMIT_REQUEST_BUTTON));
         return this;
     }
 
@@ -121,7 +131,9 @@ public class NewRequestPage extends FormPage<NewRequestForm> {
     }
 
     private void input(By locator, String text) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(locator)).sendKeys(text);
+        WebElement field = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        field.sendKeys(Keys.CONTROL, "a", Keys.BACK_SPACE);
+        field.sendKeys(text);
     }
 
     private void click(By locator) {

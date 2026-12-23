@@ -3,6 +3,8 @@ package tests;
 import base.BaseTest;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import pages.CitizenRequestsPage;
 import pages.LoginPage;
 import pages.RequestDetailPage;
@@ -106,6 +108,10 @@ public class RequestDetailTest extends BaseTest {
                 .fillInContactInformation(EMAIL_TEXT, PHONE_TEXT)
                 .fillInAdditionalDetails()
                 .reviewAndSubmit();
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//*[@data-testid='cs-citizen-requests-grid']"
+                        + "//*[@role='row'][@data-id]//*[@data-field='title'][.='" + title + "']")));
 
         return new CitizenRequestsPage(driver, wait)
                 .clickOnMyRequestsButton();

@@ -6,6 +6,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import components.Header;
+import models.RequestRow;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,6 +64,18 @@ public class CitizenRequestsPage extends Header {
 
     public List<String> getTitles() {
         return getTexts(GRID_TITLE_CELLS);
+    }
+
+    public List<RequestRow> getRows() {
+        List<RequestRow> rows = new ArrayList<>();
+        By gridRow = By.xpath("//*[@data-testid='cs-citizen-requests-grid']//*[@role='row'][@data-id]");
+        wait.until(ExpectedConditions.presenceOfElementLocated(gridRow));
+        for (WebElement row : driver.findElements(gridRow)) {
+            String title = row.findElement(By.xpath(".//*[@data-field='title']")).getText();
+            String priority = row.findElement(By.xpath(".//*[@data-field='priority']")).getText();
+            rows.add(new RequestRow(title, priority));
+        }
+        return rows;
     }
 
     public RequestDetailPage openRequestDetails(String title) {
