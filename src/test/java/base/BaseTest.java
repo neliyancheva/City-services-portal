@@ -2,12 +2,18 @@ package base;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import components.Header;
+import models.NewRequestData;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.openqa.selenium.By;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import pages.CitizenRequestsPage;
+import pages.LoginPage;
 
 import java.time.Duration;
 import java.util.HashMap;
@@ -42,6 +48,25 @@ public abstract class BaseTest {
         chromeOptions.setExperimentalOption("prefs", chromePrefs);
 //        chromeOptions.addArguments("--headless=new");
         return chromeOptions;
+    }
+
+    protected CitizenRequestsPage submitRequest(NewRequestData data) {
+        return submitRequest(new LoginPage(driver, wait).loginWithCitizenRole(), data);
+    }
+
+    protected CitizenRequestsPage submitRequest(Header header, NewRequestData data) {
+        header.clickOnNewRequestButton()
+                .fillInBasicInformation(data.title(), data.description(), data.category(), data.priority().label())
+                .fillInLocationDetails(data.streetAddress(), data.city(), data.postalCode(), data.locationDescription())
+                .fillInContactInformation(data.email(), data.phone())
+                .fillInAdditionalDetails()
+                .reviewAndSubmit();
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//*[@data-testid='cs-citizen-requests-grid']"
+                        + "//*[@role='row'][@data-id]//*[@data-field='title'][.='" + data.title() + "']")));
+
+        return new CitizenRequestsPage(driver, wait).clickOnMyRequestsButton();
     }
 
     @AfterEach

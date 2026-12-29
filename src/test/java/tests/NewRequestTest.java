@@ -3,9 +3,14 @@ package tests;
 import base.BaseTest;
 import components.Header;
 import models.LoginForm;
+import models.NewRequestData;
 import models.NewRequestForm;
+import models.Priority;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.openqa.selenium.devtools.NetworkInterceptor;
 import org.openqa.selenium.remote.http.Contents;
 import org.openqa.selenium.remote.http.HttpMethod;
@@ -146,5 +151,27 @@ public class NewRequestTest extends BaseTest {
                             "User was navigated away from the wizard")
             );
         }
+    }
+
+    @ParameterizedTest
+    @MethodSource("data.TestData#requests")
+    public void createNewRequestWithValidData(NewRequestData data) {
+        CitizenRequestsPage citizenRequestsPage = submitRequest(data);
+
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(data.title(), citizenRequestsPage.getTitle(), ERROR_MESSAGE_TITLE),
+                () -> Assertions.assertEquals(data.priority().label(), citizenRequestsPage.getPriority(), ERROR_MESSAGE_PRIORITY),
+                () -> Assertions.assertEquals(EXPECTED_STATUS, citizenRequestsPage.getStatus(), ERROR_MESSAGE_STATUS)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(Priority.class)
+    public void createdRequestRecordsSelectedPriority(Priority priority) {
+        NewRequestData data = NewRequestData.builder().priority(priority).build();
+
+        CitizenRequestsPage citizenRequestsPage = submitRequest(data);
+
+        Assertions.assertEquals(priority.label(), citizenRequestsPage.getPriority(), ERROR_MESSAGE_PRIORITY);
     }
 }

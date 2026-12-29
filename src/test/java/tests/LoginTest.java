@@ -5,6 +5,7 @@ import components.Header;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
@@ -59,9 +60,7 @@ public class LoginTest extends BaseTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"john@example.com, password12",
-            "unknown@city.gov, password123"})
-//  Empty email scenario cannot be tested due to pop-up error message which does not exist in DOM
+    @CsvFileSource(resources = "/login-negative.csv", useHeadersInDisplayName = true)
     public void loginWithIncorrectCredentials_errorMessageIsDisplayed(String email, String password) {
         boolean isErrorMessageDisplayed = new LoginPage(driver, wait)
                 .loginWithIncorrectEmailAndPassword(email, password)

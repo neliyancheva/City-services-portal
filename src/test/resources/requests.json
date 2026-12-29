@@ -1,0 +1,14 @@
+[
+  {
+    "title": "The traffic light on Slivnitsa boulevard is not working",
+    "description": "Traffic light malfunction on Slivnitsa boulevard, potentially causing traffic disruptions and safety risks for road users",
+    "category": "roads-and-infrastructure",
+    "priority": "HIGH",
+    "streetAddress": "Slivnitsa 13",
+    "city": "Varna",
+    "postalCode": "9000",
+    "locationDescription": "Traffic light above the road near Varna mall",
+    "email": "nelly.yanch@gmail.com",
+    "phone": "0885796059"
+  }
+]
