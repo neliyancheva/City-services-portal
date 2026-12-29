@@ -1,0 +1,4 @@
+email,password
+john@example.com,password12
+unknown@city.gov,password123
+supervisor@city.gov,wrongpassword
