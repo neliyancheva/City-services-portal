@@ -1,6 +1,7 @@
 package pages;
 
 import components.Header;
+import config.Config;
 import models.LoginForm;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -22,7 +23,7 @@ public class LoginPage extends FormPage<LoginForm>{
 
     public LoginPage(WebDriver driver, WebDriverWait wait) {
         super(driver, wait);
-        driver.get("http://localhost:5173/login");
+        driver.get(Config.baseUrl() + "/login");
     }
 
     public String getTitle() {

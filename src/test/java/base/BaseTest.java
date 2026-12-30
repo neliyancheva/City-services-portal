@@ -3,6 +3,7 @@ package base;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import components.Header;
+import config.Config;
 import models.NewRequestData;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.openqa.selenium.By;
@@ -15,13 +16,16 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import pages.CitizenRequestsPage;
 import pages.LoginPage;
 
-import java.time.Duration;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-@ExtendWith(ScreenshotOnFailureExtension.class)
+@ExtendWith({ScreenshotOnFailureExtension.class, TestResultLoggerExtension.class})
 public abstract class BaseTest {
-    protected static final String BASE_URL = "http://localhost:5173";
+    protected static final String BASE_URL = Config.baseUrl();
+    protected static final Path DOWNLOADS_DIR = Path.of("target", "downloads");
 
     protected WebDriver driver;
     protected WebDriverWait wait;
@@ -30,8 +34,8 @@ public abstract class BaseTest {
     void setUp() {
         driver = createChromeDriver();
         driver.manage().window().setSize(new Dimension(1920, 1080));
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        driver.manage().timeouts().implicitlyWait(Config.timeout());
+        wait = new WebDriverWait(driver, Config.timeout());
     }
 
     protected ChromeDriver createChromeDriver() {
@@ -43,10 +47,20 @@ public abstract class BaseTest {
         chromePrefs.put("credentials_enable_service", false);
         chromePrefs.put("profile.password_manager_enabled", false);
         chromePrefs.put("profile.password_manager_leak_detection", false);
+        chromePrefs.put("download.default_directory", DOWNLOADS_DIR.toAbsolutePath().toString());
+        chromePrefs.put("download.prompt_for_download", false);
+
+        try {
+            Files.createDirectories(DOWNLOADS_DIR);
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot create downloads directory " + DOWNLOADS_DIR, e);
+        }
 
         final ChromeOptions chromeOptions = new ChromeOptions();
         chromeOptions.setExperimentalOption("prefs", chromePrefs);
-//        chromeOptions.addArguments("--headless=new");
+        if (Config.headless()) {
+            chromeOptions.addArguments("--headless=new");
+        }
         return chromeOptions;
     }
 
