@@ -1,6 +1,7 @@
 package pages;
 
 import components.Header;
+import config.Config;
 import models.LoginForm;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -22,7 +23,7 @@ public class LoginPage extends FormPage<LoginForm>{
 
     public LoginPage(WebDriver driver, WebDriverWait wait) {
         super(driver, wait);
-        driver.get("http://localhost:5173/login");
+        driver.get(Config.baseUrl() + "/login");
     }
 
     public String getTitle() {
@@ -68,12 +69,12 @@ public class LoginPage extends FormPage<LoginForm>{
         driver.findElement(EMAIL_FIELD).sendKeys("john@example.com");
         driver.findElement(PASSWORD_FIELD).sendKeys("password123");
         driver.findElement(LOGIN_BUTTON).click();
-        return new Header(driver, wait);
+        return waitForLoggedIn();
     }
 
     public Header login(LoginForm data) {
         fillAndSubmit(data);
-        return new Header(driver, wait);
+        return waitForLoggedIn();
     }
 
     public Header loginWithEmailAndPassword(String email, String password) {
@@ -106,6 +107,11 @@ public class LoginPage extends FormPage<LoginForm>{
     @Override
     public void submitForm() {
         wait.until(ExpectedConditions.elementToBeClickable(LOGIN_BUTTON)).click();
+    }
+
+    private Header waitForLoggedIn() {
+        wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
+        return new Header(driver, wait);
     }
 
 }
